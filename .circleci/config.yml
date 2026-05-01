@@ -1,19 +1,19 @@
 version: 2.1
 orbs:
-  browser-tools: circleci/browser-tools@1.2.3
+  browser-tools: circleci/browser-tools@2.4.2
 jobs:
   build:
     working_directory: ~/ng-project
     docker:
-      - image: cimg/node:16.13.1-browsers
+      - image: cimg/node:22.22-browsers
     steps:
-      - browser-tools/install-chrome
-      - browser-tools/install-chromedriver
+      - browser-tools/install_chrome
+      - browser-tools/install_chromedriver
       - run:
+          name: Check install
           command: |
             google-chrome --version
             chromedriver --version
-          name: Check install
       - checkout
       - restore_cache:
           key: ng-project-{{ .Branch }}-{{ checksum "package-lock.json" }}
@@ -23,3 +23,7 @@ jobs:
           paths:
             - "node_modules"
       - run: npm run test
+workflows:
+  build-test:
+    jobs:
+      - build
